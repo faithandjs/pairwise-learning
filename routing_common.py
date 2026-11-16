@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 import config
-from common import ban_key, load_segments, split_journeys
+from common import ban_key, gradient_feature, load_segments, split_journeys
 from profiles import PROFILES, ban_reasons, banned_mask
 
 FEATURES = ["distance", "gradient", "steps", "kerb"]
@@ -24,6 +24,7 @@ class Segs:
         self.u, self.v = seg["u"].to_numpy(), seg["v"].to_numpy()
         self.length = seg["length_m"].to_numpy(float)
         self.steep = seg["steep_len_m"].fillna(0).to_numpy(float)
+        self.steep_for = {pid: gradient_feature(seg, p["bans"]).fillna(0).to_numpy(float) for pid, p in PROFILES.items()}
         self.steps = seg["steps_length_m"].fillna(0).to_numpy(float)
         self.kerb = seg["kerb_units"].fillna(0).to_numpy(float)
         self.grade = seg["grade_b"].to_numpy(float)                 # fraction; NaN = unknown
@@ -36,7 +37,7 @@ class Segs:
 def build_routing_graphs(S):
     """One graph per distinct ban set. Each edge remembers which segment row it came from (attribute 'row')."""
     graphs = {}
-    for p in PROFILES.values():
+    for pid, p in PROFILES.items():
         key = ban_key(p["bans"])
         if key in graphs:
             continue
@@ -48,7 +49,7 @@ def build_routing_graphs(S):
                 continue
             if G.has_edge(u, v) and G[u][v]["length"] <= S.length[i]:
                 continue                                           # keep the shortest of any parallel segments
-            G.add_edge(u, v, length=S.length[i], steep=S.steep[i], steps=S.steps[i], kerb=S.kerb[i], row=int(i))
+            G.add_edge(u, v, length=S.length[i], steep=S.steep_for[pid][i], steps=S.steps[i], kerb=S.kerb[i], row=int(i))
         edges = list(G.edges())
         G.graph["e"] = edges
         for name, col in (("L", "length"), ("St", "steep"), ("Sp", "steps"), ("Kb", "kerb")):
@@ -72,7 +73,7 @@ def score_route(S, rows, pid, w_true, ref):
     """Measure a route (a list of segment rows) for one profile."""
     rows = np.asarray(rows, dtype=int)
     L = S.length[rows]
-    f = np.array([L.sum(), S.steep[rows].sum(), S.steps[rows].sum(), S.kerb[rows].sum()])
+    f = np.array([L.sum(), S.steep_for[pid][rows].sum(), S.steps[rows].sum(), S.kerb[rows].sum()])
     x = np.minimum(f / ref, 1.0)
     g = S.grade[rows]
     ban = S.banned[pid][rows]
