@@ -1,0 +1,5 @@
+feature,unit,mean,min,max,normalisation_json_all_journeys
+distance,m,2844.5,2724.2,2964.8,2964.8
+gradient,m steeper than 1 in 20,159.3,125.6,172.9,172.9
+steps,m of steps,26.3,26.3,26.3,26.3
+kerb,kerb units,13.5,13.5,13.5,13.5

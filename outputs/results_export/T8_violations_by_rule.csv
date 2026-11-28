@@ -1,0 +1,11 @@
+method,profile,rows_scored,any_rule_pct,steps_pct,raised_kerb_pct,steep_pct,unknown_gradient_pct
+shortest_nobans,1,160,94.375,11.25,72.5,86.875,20.0
+shortest_nobans,2,160,77.5,11.25,72.5,n/a,n/a
+shortest_nobans,3,160,86.875,11.25,n/a,86.875,20.0
+shortest_nobans,4,160,11.25,11.25,n/a,n/a,n/a
+shortest_nobans,5,160,94.375,11.25,72.5,94.375,20.0
+ors,1,156,82.692,0.0,67.308,80.769,14.103
+ors,2,156,67.308,0.0,67.308,n/a,n/a
+ors,3,156,80.769,0.0,n/a,80.769,14.103
+ors,4,156,0.0,0.0,n/a,n/a,n/a
+ors,5,156,98.077,0.0,67.308,98.077,14.103

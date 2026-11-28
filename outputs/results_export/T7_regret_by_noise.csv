@@ -1,0 +1,10 @@
+noise,method,rows_scored,regret_mean,regret_sd_repeats,depends_on_noise
+low,oracle,1280,0.0,0.0,no (same routes at every noise level)
+low,learned,1280,0.0,0.0,yes
+low,generic,1280,0.0018,0.0001,no (same routes at every noise level)
+medium,oracle,1280,0.0,0.0,no (same routes at every noise level)
+medium,learned,1280,0.0002,0.0001,yes
+medium,generic,1280,0.0018,0.0001,no (same routes at every noise level)
+high,oracle,1280,0.0,0.0,no (same routes at every noise level)
+high,learned,1280,0.0009,0.0007,yes
+high,generic,1280,0.0018,0.0001,no (same routes at every noise level)

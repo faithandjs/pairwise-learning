@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent
 
 # ---- input data (you put these files here) ----
 OSM_PBF = ROOT / "data" / "raw" / "osm" / \
-    "greater-manchester-261026.osm.pbf"  # Geofabrik extract, 1 Aug 2026
+    "greater-manchester-261026.osm.pbf"  # Geofabrik extract, file dated 26 Oct 2026
 # folder with your LiDAR DTM tiles
 DTM_DIR = ROOT / "data" / "raw" / "dtm"
 # DTM_PATTERNS = ["*.tif", "*.tiff", "*.asc"]
@@ -34,6 +34,7 @@ OUTPUTS = ROOT / "outputs"
 MANUAL_GRADIENT_UNKNOWN_IDS = []
 UNKNOWN_GRADIENT_BAN = "all"   # Note-> "all", "not_structures" or "none"
 N_OD_PAIRS = 80
+UNKNOWN_GRADIENT_COST = "none"   # Note-> "none" = unknown gradient adds no steep metres (current); "as_steep" = for profiles that do not ban it, count the whole length as steep metres
 
 # ---- sensitivity runs: step14_sensitivity.py passes settings through this variable ----
 _over = _json.loads(_os.environ.get("CONFIG_OVERRIDES", "{}"))

@@ -10,6 +10,7 @@ Each scenario changes ONE thing against the baseline (your current config.py):
     detour_1.3 / detour_2.0       drop candidate routes longer than 1.3x / 2.0x the shortest (baseline 1.5x)
     overlap_0.5 / overlap_0.7     a candidate may share at most 50% / 70% of its length with another (baseline 60%)
     unknown_not_structures        bridges and tunnels with unknown gradient stay usable for gradient-limit profiles
+    unknown_as_steep              for profiles that do not ban unknown gradient, its length counts as steep metres
 The ORS baseline (step 13) is not rerun: it does not depend on these settings (and the journeys change with some of them).
 A scenario that is already finished is skipped, so you can stop and start again.
 """
@@ -31,6 +32,7 @@ SCENARIOS = {                                   # Note-> add or edit scenarios h
     "overlap_0.5": {"MAX_ROUTE_OVERLAP": 0.5},
     "overlap_0.7": {"MAX_ROUTE_OVERLAP": 0.7},
     "unknown_not_structures": {"UNKNOWN_GRADIENT_BAN": "not_structures"},
+    "unknown_as_steep": {"UNKNOWN_GRADIENT_COST": "as_steep"},
 }
 STEPS = ["step8_od_pairs.py", "step9_candidates.py", "step11_learner.py", "step12_routing.py"]
 ROOT = Path(config.ROOT)

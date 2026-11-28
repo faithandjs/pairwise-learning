@@ -1,0 +1,10 @@
+profile,pairs_no_route_pct_all,pairs_no_route_pct_not_structures,connected_length_pct_all,connected_length_pct_not_structures,banned_length_pct_all,banned_length_pct_not_structures,detour_median_pct_all,detour_median_pct_not_structures,detour_p90_pct_all,detour_p90_pct_not_structures,source
+0 none (reference),0.0,0.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+"1 Self-propelling, effort-sensitive",91.3,86.7,39.1,40.1,4.9,1.9,6.8,6.0,52.9,46.3,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+"2 Powered chair, kerb-sensitive",6.3,6.3,96.9,96.9,0.8,0.8,2.7,2.7,30.9,30.9,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+"3 Low stamina, distance-sensitive",88.7,65.3,42.3,58.8,4.6,1.6,4.3,14.9,23.7,48.4,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+"4 Everyday manual user, balanced",3.0,3.0,98.4,98.4,0.5,0.5,0.0,0.0,5.2,5.2,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+"5 Strict, avoids slopes",92.3,89.3,37.3,38.2,6.6,3.6,18.3,15.1,80.2,74.8,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+6 Companion-assisted,0.0,0.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+7 Barrier-tolerant,0.0,0.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv
+"8 Barrier-averse, no walls",0.0,0.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,feasibility.csv / sensitivity/unknown_not_structures/feasibility.csv

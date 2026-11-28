@@ -3,7 +3,7 @@ import geopandas as gpd
 import pandas as pd
 
 import config
-from profiles import PROFILES, banned_mask
+from profiles import PROFILES, ban_reasons, banned_mask
 from step6_feasibility import build_graph
 
 
@@ -16,13 +16,29 @@ def load_segments():
     return pd.DataFrame(gpd.read_file(config.INTERIM / "segments.gpkg").drop(columns="geometry"))
 
 
+def gradient_feature(seg, bans):
+    """Steep metres per segment as candidates, routing, the learner and scoring use them, for one set of bans.
+    UNKNOWN_GRADIENT_COST (config.py): "none" = steep_len_m as stored; "as_steep" = also count the whole length of
+    every unknown-gradient segment that this set of bans does NOT ban (segments it bans never appear on its routes).
+    Steps segments are never given extra steep metres: steps are already a barrier and add nothing to the gradient feature."""
+    mode = getattr(config, "UNKNOWN_GRADIENT_COST", "none")
+    if mode == "none":
+        return seg["steep_len_m"]
+    if mode != "as_steep":
+        raise ValueError(f'UNKNOWN_GRADIENT_COST must be "none" or "as_steep", not {mode!r}')
+    banned_unknown = ban_reasons(seg, bans).get("unknown_gradient", pd.Series(False, index=seg.index))
+    is_steps = seg["steps_length_m"].fillna(0) > 0
+    usable_unknown = seg["gradient_unknown"].astype(bool) & ~banned_unknown & ~is_steps
+    return seg["steep_len_m"] + seg["length_m"].where(usable_unknown, 0.0)
+
+
 def build_graphs(seg):
     """One walking graph per distinct set of bans."""
     graphs = {}
     for p in PROFILES.values():
         key = ban_key(p["bans"])
         if key not in graphs:
-            graphs[key] = build_graph(seg[~banned_mask(seg, p["bans"])])
+            graphs[key] = build_graph(seg.assign(steep_len_m=gradient_feature(seg, p["bans"]))[~banned_mask(seg, p["bans"])])
     return graphs
 
 
