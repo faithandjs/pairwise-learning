@@ -1,0 +1,9 @@
+profile,acc_learned_mean,acc_learned_sd,acc_oracle_mean,acc_oracle_sd,acc_generic_mean,acc_generic_sd,acc_shortest_mean,acc_shortest_sd,weight_mae_mean,weight_mae_sd,top1_learned_mean,top1_learned_sd,top1_generic_mean,top1_generic_sd,regret_learned_mean,regret_learned_sd,regret_generic_mean,regret_generic_sd,varying_features
+1,0.698,0.034,0.697,0.034,0.684,0.038,0.582,0.022,0.027,0.01,0.938,0.059,0.844,0.107,0.0001,0.0002,0.0009,0.0008,"distance,gradient,kerb"
+2,0.733,0.028,0.736,0.027,0.709,0.023,0.592,0.024,0.02,0.009,0.956,0.051,0.781,0.119,0.0001,0.0001,0.0033,0.0026,"distance,gradient,kerb"
+3,0.716,0.032,0.715,0.031,0.678,0.032,0.677,0.03,0.035,0.02,0.912,0.107,0.625,0.088,0.0002,0.0005,0.0073,0.0043,"distance,gradient,kerb"
+4,0.758,0.027,0.758,0.023,0.747,0.025,0.627,0.02,0.026,0.014,0.95,0.057,0.894,0.072,0.0001,0.0002,0.001,0.0008,"distance,gradient,kerb"
+5,0.69,0.038,0.689,0.035,0.689,0.035,0.625,0.032,0.021,0.012,0.994,0.02,1.0,0.0,0.0,0.0,0.0,0.0,"distance,kerb"
+6,0.736,0.024,0.731,0.023,0.728,0.022,0.592,0.025,0.028,0.018,0.906,0.079,0.881,0.069,0.0002,0.0003,0.0006,0.0006,"distance,gradient,steps,kerb"
+7,0.742,0.023,0.74,0.024,0.735,0.022,0.627,0.021,0.017,0.008,0.975,0.06,0.794,0.084,0.0002,0.0004,0.0023,0.0007,"distance,gradient,steps,kerb"
+8,0.746,0.02,0.745,0.017,0.718,0.017,0.563,0.017,0.022,0.006,0.944,0.062,0.781,0.099,0.0002,0.0004,0.0066,0.0044,"distance,gradient,steps,kerb"

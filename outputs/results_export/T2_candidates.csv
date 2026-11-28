@@ -1,0 +1,7 @@
+ban_set,profiles,journeys,mean_routes,pct_journeys_5plus_routes,min_routes,median_longest_vs_shortest_pct,pct_steep_m_differ,pct_steps_differ,pct_kerb_differs
+grade_12+raised_kerb+steps,1,80,7.75,95.0,4,41.945,97.5,0.0,98.75
+grade_12+steps,3,80,7.75,95.0,4,41.77,97.5,0.0,98.75
+grade_20+raised_kerb+steps,5,80,7.075,87.5,3,38.775,0.0,0.0,96.25
+none,"6,7,8",80,7.962,100.0,5,42.477,100.0,55.0,98.75
+raised_kerb+steps,2,80,7.95,98.75,4,41.613,100.0,0.0,98.75
+steps,4,80,7.975,100.0,6,42.161,100.0,0.0,98.75

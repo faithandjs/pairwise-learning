@@ -1,0 +1,4 @@
+tol_m,source,journeys_scored,journeys_total,median_coverage,median_coverage_scored,rows_scored,ors_regret,violation_pct_p1,violation_pct_p2,violation_pct_p3,violation_pct_p4,violation_pct_p5
+2,outputs/sensitivity/ors_tol_2,79,80,1.025,1.025,1256,0.1129,82.803,67.516,80.892,0.0,98.089
+3,outputs,78,80,1.051,1.051,1248,0.1199,82.692,67.308,80.769,0.0,98.077
+5,outputs/sensitivity/ors_tol_5,26,80,1.223,1.112,440,0.1093,76.364,56.364,70.909,7.273,100.0

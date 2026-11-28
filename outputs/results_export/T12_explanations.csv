@@ -1,0 +1,38 @@
+scope,measure,value
+all,explanations,1280.0
+all,numbers read back,8861.0
+all,wrong numbers,0.0
+all,% fully consistent,100.0
+all,material differences,5493.0
+all,material differences mentioned,5493.0
+all,% material mentioned,100.0
+all,Flesch reading ease mean,77.87461904952025
+all,Flesch min,66.28739534883721
+all,Flesch max,91.18727272727274
+all,words per sentence mean,8.384212239583333
+all,words per sentence min,6.333333333333333
+all,words per sentence max,11.4
+profile 1,n,160.0
+profile 1,% restrictions part reports a change,93.125
+profile 1,% preferences part reports a change,83.75
+profile 2,n,160.0
+profile 2,% restrictions part reports a change,65.0
+profile 2,% preferences part reports a change,88.75
+profile 3,n,160.0
+profile 3,% restrictions part reports a change,86.875
+profile 3,% preferences part reports a change,88.125
+profile 4,n,160.0
+profile 4,% restrictions part reports a change,11.25
+profile 4,% preferences part reports a change,96.25
+profile 5,n,160.0
+profile 5,% restrictions part reports a change,94.375
+profile 5,% preferences part reports a change,59.375
+profile 6,n,160.0
+profile 6,% restrictions part reports a change,0.0
+profile 6,% preferences part reports a change,96.25
+profile 7,n,160.0
+profile 7,% restrictions part reports a change,0.0
+profile 7,% preferences part reports a change,96.25
+profile 8,n,160.0
+profile 8,% restrictions part reports a change,0.0
+profile 8,% preferences part reports a change,96.25
