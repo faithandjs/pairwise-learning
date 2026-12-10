@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 import config
-from common import ban_key, gradient_feature, load_segments, split_journeys
+from common import ban_key, gradient_feature, load_segments
 from profiles import PROFILES, ban_reasons, banned_mask
 
 FEATURES = ["distance", "gradient", "steps", "kerb"]

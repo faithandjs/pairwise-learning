@@ -4,7 +4,6 @@ Run:  python step3_audit_osm.py
 Reads:  data/interim/edges.gpkg, the OSM extract
 Writes: outputs/audit_summary.csv, data/interim/node_tags.csv
 """
-import collections
 
 import geopandas as gpd
 import osmium

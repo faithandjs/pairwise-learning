@@ -11,16 +11,21 @@ Study area: a 1.5 km cell covering Salford Quays, the Trafford Road corridor, Ol
 
 ## Status
 
-Done: the data foundation (Phase 0, data audit, plus building the per-segment features). This folder contains
-only that part.
+The full experiment is built and has been run on the real data (steps 1-18 below): data layer, eight simulated
+profiles, candidate routes, simulated choices, the preference learner, whole-network routing against five baselines
+(including openrouteservice), sensitivity runs, validity checks, the explanation layer, and the export of tables and
+figures for the Results chapter.
 
-Not built yet: simulated profiles, candidate-route generation, synthetic choices, preference learning, routing,
-baselines, evaluation and the explanation layer.
+Headline result (medium choice noise, test journeys, 10 repeats): mean utility regret against the oracle is
+0.0002 for the learned router, 0.0018 for equal weights, 0.069 for shortest-with-restrictions, 0.077 for plain
+shortest and 0.12 for the openrouteservice wheelchair profile. The conclusions hold in every sensitivity scenario.
+Full tables and figures: `outputs/results_export/` (see `README_export.md` there).
 
-Known open issue: gradients from the LiDAR terrain model are wrong around bridges and similar structures.
-Ways tagged `bridge` or `tunnel` in OpenStreetMap now have their gradient ignored, but a check on the 24 steepest
-streets found only 7 tagged that way (all with `layer=1`); 17 were untagged and still show gradients of 38 to 82%.
-A further fix (for example a ceiling for impossible gradients, or a list of excluded ways) is still to be decided.
+Bridge gradients (previously an open issue): gradients from the LiDAR terrain model are wrong on bridges and
+similar structures. Ways tagged `bridge` or `tunnel`, any segment steeper than `GRADIENT_CEILING` (20%), and any way
+listed in `MANUAL_GRADIENT_UNKNOWN_IDS` are now marked as unknown gradient instead of measured (283 segments,
+3.7 km). Profiles with a gradient limit cannot use them (`UNKNOWN_GRADIENT_BAN` in config.py); step 14 tests the
+alternatives.
 
 ## Data
 
@@ -36,17 +41,21 @@ The raw data is not stored in this repository (it is large and can be re-downloa
 
 ## Folder structure
 
-    config.py                 settings: file paths, study-area box, gradient thresholds
+    config.py                 settings: file paths, study area, gradient thresholds, experiment settings
+    profiles.py               the eight simulated profiles (bans and weights)
+    common.py                 shared helpers: ban sets, network graphs, connected pieces, train/test split
+    routing_common.py         shared helpers for routing and scoring routes (steps 12, 13, 17)
+    step1 ... step18          the pipeline, run in order (see below)
+    describe_split.py         how a set of bans splits the network into pieces
+    map_od.py                 maps of those pieces with the start/end pairs
+    profile.md                the profiles and why they were chosen
+    methodology.md            the methodology chapter (local copy)
+    HANDOFF.md                project notes: decisions, results so far, what is still open
     requirements.txt          library versions
-    step1_check_inputs.py     checks libraries, OSM file, DTM tiles and study-area coverage
-    step2_load_network.py     builds the walkable street network from the OSM file
-    step3_audit_osm.py        counts steps, kerbs, crossings and tags (the data audit)
-    step4_gradient.py         attaches a gradient to each street segment from the DTM
-    step5_segment_table.py    builds the one-row-per-segment table
-    tests/make_test_data.py   optional: makes fake data to test the code (see warning below)
+    tests/                    automated tests (see "Tests" below)
     data/raw/                 original downloads, never edited
     data/interim/             files passed between steps; safe to delete and regenerate
-    outputs/                  results to read (maps, audit tables, the segment table)
+    outputs/                  results to read (maps, tables, figures)
 
 ## Setup (once)
 
@@ -75,21 +84,33 @@ should end in `.venv/bin/python`.
 
 ## Run (in order, from this folder, with the environment active)
 
-    python step1_check_inputs.py
-    python step2_load_network.py
-    python step3_audit_osm.py
-    python step4_gradient.py
-    python step5_segment_table.py
+Each script prints what it did and lists the files it reads and writes at the top of the file.
 
-| Step | What it does                                                                                                               | Main outputs                                                                     |
-| ---- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1    | Checks installed libraries, the OSM file, DTM coordinate system and study-area coverage                                    | printed report                                                                   |
-| 2    | Loads the walkable network for the study area, projected to EPSG:27700                                                     | data/interim/edges.gpkg, nodes.gpkg; outputs/network_map.png                     |
-| 3    | Audits steps, step counts, incline, surface, wheelchair, smoothness tags; crossings; kerb and tactile-paving tags on nodes | outputs/audit_summary.csv; data/interim/node_tags.csv                            |
-| 4    | Samples the DTM at each node and computes a gradient per segment                                                           | data/interim/edges_gradient.gpkg; outputs/gradient_report.csv, gradient_hist.png |
-| 5    | Builds the final table of the four route features per segment                                                              | outputs/segment_table.csv; data/interim/segments.gpkg                            |
+| Step | Script                     | What it does                                                                                          | Main outputs                                                           |
+| ---- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1    | step1_check_inputs.py      | Checks installed libraries, the OSM file, DTM coordinate system and study-area coverage               | printed report                                                         |
+| 2    | step2_load_network.py      | Loads the walkable network for the study area, projected to EPSG:27700                                | data/interim/edges.gpkg, nodes.gpkg; outputs/network_map.png           |
+| 3    | step3_audit_osm.py         | Audits steps, incline, surface, wheelchair, smoothness tags; crossings; kerb and tactile-paving tags  | outputs/audit_summary.csv; data/interim/node_tags.csv                  |
+| 4    | step4_gradient.py          | Samples the DTM at each node and computes a gradient per segment                                      | data/interim/edges_gradient.gpkg; outputs/gradient_report.csv          |
+| 5    | step5_segment_table.py     | Builds the final table of the four route features per segment                                         | outputs/segment_table.csv; data/interim/segments.gpkg                  |
+| 6    | step6_feasibility.py       | How much of the network each profile's bans remove, and how often no route exists                     | outputs/feasibility.csv                                                |
+| 7    | step7_ban_diagnostic.py    | Why the gradient bans cut the network into pieces                                                     | outputs/ban_diagnostic_*.csv / .geojson                                |
+| 8    | step8_od_pairs.py          | Picks 80 start/end pairs that every profile can reach                                                 | outputs/od_pairs.csv                                                   |
+| 8b   | step8b_od_components.py    | Adds which connected piece each start and end sits in                                                 | outputs/od_pairs.csv (extra columns), od_component_summary.csv         |
+| 9    | step9_candidates.py        | 5-8 meaningfully different candidate routes per journey                                               | outputs/candidates.csv, candidate_counts.csv, candidate_summary.csv    |
+| 10   | step10_choices.py          | Simulated users choose between pairs of candidates (a standalone look; step 11 regenerates choices)   | outputs/choices.csv, normalisation.json                                |
+| 11   | step11_learner.py          | Learns each profile's weights from the choices (logistic / Bradley-Terry), 10 repeats                 | outputs/learner_results.csv, learner_weights.csv                       |
+| 12   | step12_routing.py          | Routes over the whole network with learned weights and the in-house baselines                         | outputs/routing_results.csv                                            |
+| 13   | step13_ors.py              | openrouteservice wheelchair baseline (needs `ORS_API_KEY` in the environment or a `.env` file)        | outputs/ors_routes.csv; rows added to routing_results.csv              |
+| 14   | step14_sensitivity.py      | Re-runs steps 8-12 with one setting changed at a time                                                 | outputs/sensitivity/<scenario>/, summary.csv                           |
+| 15   | step15_checks.py           | Checks sign conventions and the effect of capping features at the reference value                     | printed report                                                         |
+| 16   | step16_explain.py          | Plain-language explanation of each learned route, with factual, coverage and readability checks      | outputs/explanations.csv, explanations.md                              |
+| 17   | step17_export_results.py   | Exports the tables and figures for the Results chapter (reads only, re-runs nothing)                  | outputs/results_export/                                                |
+| 18   | step18_distance_bias.py    | Diagnostic: why the learned distance weight is biased                                                 | outputs/diagnostics/distance_bias.csv                                  |
 
-Re-run step 2 after changing the OSM file or study area, and steps 4 and 5 after changing gradient settings.
+Re-run step 2 after changing the OSM file or study area, steps 4 and 5 after changing gradient settings, and
+everything after a step whose settings you changed. Step 14 can take a while; it skips scenarios already finished
+(`--redo` runs them again).
 
 ## The four route features (per street segment)
 
@@ -126,22 +147,34 @@ Gradient results are in `outputs/gradient_report.csv` (regenerated each run).
 
 ## Checking the steepest segments
 
-Open `outputs/gradient_hist.png` and `outputs/gradient_report.csv`. The line "segments STILL steeper than 20%
-after that (check these)" in the step 4 printout counts segments that are still implausibly steep after bridges and
-tunnels are ignored. Look up suspicious ways on openstreetmap.org (Query features) to see their tags.
+Open `outputs/gradient_hist.png` and `outputs/gradient_report.csv`. The report counts the segments set to unknown
+because they are on a bridge or tunnel, above the gradient ceiling, or on the manual list. To exclude a way that is
+still implausibly steep, look it up on openstreetmap.org (Query features) and add its ID to
+`MANUAL_GRADIENT_UNKNOWN_IDS` in config.py, then re-run steps 4 and 5 and everything after.
 
-## Optional: test the code on fake data
+## Tests
+
+    python -m pytest tests
+
+The tests run in about a second and need no real data. They build a tiny hand-made network (drawn at the top of
+`tests/conftest.py`) whose correct answers can be worked out on paper, and check:
+
+- the profiles and their bans, including the three `UNKNOWN_GRADIENT_BAN` settings;
+- the journey split (no overlap, repeatable) and the unknown-gradient cost option;
+- that the router picks the cheapest allowed route, scores it correctly and counts ban violations;
+- that the learner recovers known weights from simulated choices, with the right signs.
+
+Run them after changing any shared code (`profiles.py`, `common.py`, `routing_common.py`, step 11).
+
+## Optional: test the pipeline on fake data
 
 `tests/make_test_data.py` creates a small fake OSM file and fake DTM tiles with known answers (listed at the top of
-the script). It refuses to run if real data is already in place, so it cannot overwrite your files, but only
-use it in an empty copy of the project. Delete the fake files, data/interim and outputs before adding real data.
+the script), for trying steps 1-5 before the real data is in place. It refuses to run if real data is already in
+place, so it cannot overwrite your files, but only use it in an empty copy of the project. Delete the fake files,
+data/interim and outputs before adding real data.
 
-## Planned next
+## Not built (optional extensions)
 
-Five simulated accessibility profiles (hard constraints and weights); candidate-route generation by penalising
-used streets; synthetic pairwise choices with noise; a pairwise preference learner (RankSVM or logistic ranking);
-routing with learned edge costs; baselines (shortest path, openrouteservice wheelchair profile, a generic
-hand-weighted profile, and an oracle using the true weights); evaluation on held-out origin-destination pairs;
-and a plain-language explanation layer.
+A user interface and multimodal (Metrolink) routing are out of scope until the core experiment is written up.
 
 This is a research prototype and planning aid, not a safety-certified navigation system.
